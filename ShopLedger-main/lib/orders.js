@@ -9,6 +9,13 @@ function dateSortKey(date) {
 }
 
 exports.add = function (db, orderData) {
+  var items = orderData.items || [];
+  for (var i = 0; i < items.length; i++) {
+    if (!Number.isInteger(Number(items[i].qty)) || Number(items[i].qty) < 1) {
+      throw new Error('Quantity must be a positive integer');
+    }
+  }
+
   var order = {
     id: db.nextOrderId++,
     date: orderData.date || dates.today(),
@@ -16,7 +23,7 @@ exports.add = function (db, orderData) {
     customerId: orderData.customerId || null,
     paymentMode: orderData.paymentMode || 'cash',
     status: orderData.status || 'completed',
-    items: orderData.items || [],
+    items: items,
     coupon: orderData.coupon || '',
     subtotal: orderData.subtotal,
     discount: orderData.discount,

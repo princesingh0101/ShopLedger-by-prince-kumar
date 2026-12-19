@@ -23,6 +23,9 @@ exports.check = function (products, items) {
   for (var i = 0; i < items.length; i++) {
     var p = find(products, items[i].id);
     if (!p) return { ok: false, msg: 'Unknown product ' + items[i].id };
+    if (!Number.isInteger(Number(items[i].qty)) || Number(items[i].qty) < 1) {
+      return { ok: false, msg: 'Quantity must be a positive integer' };
+    }
 
     var sellable = getSellableStock(p);
     // Keep safety buffer so wholesale reservations don't underflow
