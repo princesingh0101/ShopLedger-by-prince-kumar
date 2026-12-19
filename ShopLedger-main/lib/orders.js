@@ -2,6 +2,12 @@ var dates = require('./dates');
 var inventory = require('./inventory');
 var ledger = require('./ledger');
 
+function dateSortKey(date) {
+  var parts = String(date || '').split('/');
+  if (parts.length !== 3) return 0;
+  return Number(parts[2]) * 10000 + Number(parts[1]) * 100 + Number(parts[0]);
+}
+
 exports.add = function (db, orderData) {
   var order = {
     id: db.nextOrderId++,
@@ -76,19 +82,19 @@ exports.list = function (db, filters) {
   if (opts.from) {
     var fromKey = dates.normalizeDateKey(opts.from);
     list = list.filter(function (o) {
-      return dates.normalizeDateKey(o.date) >= fromKey;
+      return dateSortKey(dates.normalizeDateKey(o.date)) >= dateSortKey(fromKey);
     });
   }
 
   if (opts.to) {
     var toKey = dates.normalizeDateKey(opts.to);
     list = list.filter(function (o) {
-      return dates.normalizeDateKey(o.date) <= toKey;
+      return dateSortKey(dates.normalizeDateKey(o.date)) <= dateSortKey(toKey);
     });
   }
 
   // newest first
   return list.sort(function (a, b) {
-    return a.date < b.date ? 1 : -1;
+    return dateSortKey(b.date) - dateSortKey(a.date);
   });
 };

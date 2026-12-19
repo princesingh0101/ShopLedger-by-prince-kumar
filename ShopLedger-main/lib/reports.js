@@ -27,9 +27,11 @@ exports.getDashboardSummary = function (db) {
     if (o.status === 'pending') {
       pendingCount++;
     }
-    grossRevenue += Number(o.total || 0);
-    totalTaxCollected += Number(o.tax || 0);
-    totalDiscountGiven += Number(o.discount || 0);
+    if (o.status === 'completed') {
+      grossRevenue += Number(o.total || 0);
+      totalTaxCollected += Number(o.tax || 0);
+      totalDiscountGiven += Number(o.discount || 0);
+    }
   }
 
   var customers = ledger.listCustomers(db);
@@ -70,7 +72,10 @@ exports.getGstReconciliation = function (db) {
     var inv = invoice.computeInvoiceFigures(o);
     var delta = round2(inv.total - Number(o.total || 0));
     var taxDelta = round2(inv.tax - Number(o.tax || 0));
-    var matched = Math.abs(delta) < 0.01 && Math.abs(taxDelta) < 0.01;
+    var subtotalDelta = round2(inv.subtotal - Number(o.subtotal || 0));
+    var discountDelta = round2(inv.discount - Number(o.discount || 0));
+    var matched = Math.abs(delta) < 0.01 && Math.abs(taxDelta) < 0.01 &&
+      Math.abs(subtotalDelta) < 0.01 && Math.abs(discountDelta) < 0.01;
 
     if (!matched) {
       mismatchCount++;

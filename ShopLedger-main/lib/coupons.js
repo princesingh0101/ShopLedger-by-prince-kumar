@@ -53,16 +53,18 @@ exports.validate = function (code, subtotal) {
 
 exports.calculateDiscount = function (subtotal, code) {
   var c = exports.getCoupon(code);
-  if (!c || subtotal <= 0) return 0;
+  if (!c || !isFinite(subtotal) || subtotal < 0) return 0;
   if (c.minOrder && subtotal < c.minOrder) return 0;
 
   var disc = 0;
   if (c.type === 'percent') {
+    if (!isFinite(c.value) || c.value < 0 || (c.maxDiscount != null && (!isFinite(c.maxDiscount) || c.maxDiscount < 0))) return 0;
     disc = (subtotal * c.value) / 100;
     if (c.maxDiscount && disc > c.maxDiscount) {
       disc = c.maxDiscount;
     }
   } else if (c.type === 'flat') {
+    if (!isFinite(c.value) || c.value < 0) return 0;
     disc = Math.min(c.value, subtotal);
   }
 

@@ -10,12 +10,18 @@ exports.round2 = round2;
 exports.getRateForItem = function (item) {
   if (!item) return config.tax.defaultRate;
 
-  if (typeof item.gstRate === 'number' && !isNaN(item.gstRate)) {
+  if (typeof item.gstRate === 'number' && isFinite(item.gstRate) && item.gstRate >= 0 && item.gstRate <= 100) {
     return item.gstRate > 1 ? item.gstRate / 100 : item.gstRate;
   }
 
-  if (item.hsn && config.tax.hsnSlabs && config.tax.hsnSlabs[item.hsn] != null) {
-    return config.tax.hsnSlabs[item.hsn] / 100;
+  if (item.hsn && config.tax.hsnSlabs) {
+    var hsn = String(item.hsn);
+    var prefixes = Object.keys(config.tax.hsnSlabs).filter(function (prefix) {
+      return hsn.indexOf(prefix) === 0;
+    }).sort(function (a, b) {
+      return b.length - a.length;
+    });
+    if (prefixes.length) return config.tax.hsnSlabs[prefixes[0]] / 100;
   }
 
   return config.tax.defaultRate;
